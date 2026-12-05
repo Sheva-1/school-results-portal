@@ -1,0 +1,102 @@
+name: CI/CD - School Results Portal
+
+on:
+  push:
+    branches: ["**"]          # runs on every git push (any branch)
+  pull_request:
+    branches: [main]
+
+env:
+  IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/school-results-portal
+
+jobs:
+  # 1) TEST: run the unit tests on the source code
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm test
+
+  # 2) BUILD: build the multi-stage image and smoke-test the container
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: school-results-portal:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Show image size
+        run: docker images school-results-portal:ci
+      - name: Smoke test the container
+        run: |
+          docker run -d --name portal -p 8080:80 school-results-portal:ci
+          sleep 3
+          curl -fsS http://localhost:8080/healthz
+          curl -fsS http://localhost:8080/results/ | grep -q "School Results Portal"
+          curl -fsS http://localhost:8080/results/data/results.json | grep -q "LBD2026-001"
+          docker rm -f portal
+
+  # 3) PUSH: push to Docker Hub with two tags (commit SHA + latest), only from main
+  push:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE_NAME }}:${{ github.sha }}
+            ${{ env.IMAGE_NAME }}:latest
+          cache-from: type=gha
+
+  # 4) DEPLOY: start a Minikube cluster with Ingress, apply k8s/ and check /results
+  deploy:
+    needs: push
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start Minikube
+        uses: medyagh/setup-minikube@latest
+        with:
+          addons: ingress
+      - name: Wait for the Ingress controller
+        run: |
+          kubectl wait --namespace ingress-nginx \
+            --for=condition=ready pod \
+            --selector=app.kubernetes.io/component=controller \
+            --timeout=180s
+      - name: Apply manifests with the new image tag
+        run: |
+          sed -i "s#image: .*school-results-portal:.*#image: ${IMAGE_NAME}:${GITHUB_SHA}#" k8s/deployment.yaml
+          kubectl apply -f k8s/
+          kubectl rollout status deployment/school-results-portal --timeout=120s
+          kubectl get pods,svc,ingress -o wide
+      - name: Verify the app through the Ingress (/results)
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsSL -H "Host: school-portal.local" "http://$(minikube ip)/results/" | grep -q "School Results Portal"; then
+              echo "App reachable at http://school-portal.local/results/"; exit 0
+            fi
+            echo "Waiting for Ingress... ($i)"; sleep 5
+          done
+          kubectl describe ingress school-results-portal
+          exit 1

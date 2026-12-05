@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>School Results Portal</title>
+  <!-- Relative paths on purpose: the app is served under /results/ by the Ingress -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>School Results Portal</h1>
+    <p>Lycée Bilingue de Démo — 2025/2026 Academic Year</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Check your results</h2>
+      <form id="search-form">
+        <label for="matricule">Student matricule</label>
+        <input id="matricule" name="matricule" placeholder="e.g. LBD2026-001" required>
+        <button type="submit">View results</button>
+      </form>
+      <p class="hint">Demo matricules: LBD2026-001, LBD2026-002, LBD2026-003</p>
+    </section>
+
+    <section id="result" class="card hidden" aria-live="polite"></section>
+  </main>
+
+  <footer>
+    <p>CI/CD &amp; Kubernetes Project — Group 3 · Version <span id="version">dev</span></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

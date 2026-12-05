@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: school-results-portal
+  labels:
+    app: school-results-portal
+spec:
+  type: ClusterIP   # internal only; the Ingress is the public entry point
+  selector:
+    app: school-results-portal
+  ports:
+    - port: 80
+      targetPort: 80

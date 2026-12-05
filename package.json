@@ -1,0 +1,15 @@
+{
+  "name": "school-results-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static School Results Portal - CI/CD & Kubernetes project, Group 3",
+  "scripts": {
+    "test": "node scripts/test.js",
+    "build": "node scripts/build.js"
+  },
+  "devDependencies": {
+    "clean-css": "^5.3.3",
+    "html-minifier-terser": "^7.2.0",
+    "terser": "^5.36.0"
+  }
+}

@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: school-results-portal
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: school-portal.local
+      http:
+        paths:
+          - path: /results
+            pathType: Prefix
+            backend:
+              service:
+                name: school-results-portal
+                port:
+                  number: 80

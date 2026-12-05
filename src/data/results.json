@@ -1,0 +1,41 @@
+{
+  "version": "1.0.0",
+  "school": "Lycée Bilingue de Démo",
+  "academicYear": "2025/2026",
+  "students": [
+    {
+      "matricule": "LBD2026-001",
+      "name": "Ngono Alice",
+      "class": "Terminale C",
+      "subjects": [
+        { "name": "Mathematics", "coefficient": 5, "mark": 15.5 },
+        { "name": "Physics", "coefficient": 4, "mark": 13.0 },
+        { "name": "Chemistry", "coefficient": 3, "mark": 12.5 },
+        { "name": "English", "coefficient": 2, "mark": 14.0 },
+        { "name": "Philosophy", "coefficient": 2, "mark": 11.0 }
+      ]
+    },
+    {
+      "matricule": "LBD2026-002",
+      "name": "Tabi Emmanuel",
+      "class": "Upper Sixth Science",
+      "subjects": [
+        { "name": "Pure Mathematics", "coefficient": 5, "mark": 8.5 },
+        { "name": "Computer Science", "coefficient": 4, "mark": 11.0 },
+        { "name": "Physics", "coefficient": 4, "mark": 7.5 },
+        { "name": "French", "coefficient": 2, "mark": 10.0 }
+      ]
+    },
+    {
+      "matricule": "LBD2026-003",
+      "name": "Mbarga Joëlle",
+      "class": "Terminale D",
+      "subjects": [
+        { "name": "Biology", "coefficient": 5, "mark": 16.0 },
+        { "name": "Chemistry", "coefficient": 4, "mark": 14.5 },
+        { "name": "Mathematics", "coefficient": 3, "mark": 12.0 },
+        { "name": "English", "coefficient": 2, "mark": 15.0 }
+      ]
+    }
+  ]
+}
